@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Çiz Bil – TikTok Canlı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Rubik:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F1E6;--ink:#2B2A33;--panel:#FFFEF9;--line:#CBD5E8;--muted:#6B6A78;--red:#E5484D;--cyan:#1FB5A8;--red-ink:#C2303A;--cyan-ink:#0B7A70;--note:#FFF1A6;--note-ink:#2B2412;--rule:rgba(74,108,170,.22);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#26231E;--ink:#F1EBDD;--panel:#38332B;--line:#4B4538;--muted:#B5AD9C;--red-ink:#FF8E90;--cyan-ink:#6FE0D3;--note:#5B5020;--note-ink:#FBF1C8;--rule:rgba(255,255,255,.06);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#26231E;--ink:#F1EBDD;--panel:#38332B;--line:#4B4538;--muted:#B5AD9C;--red-ink:#FF8E90;--cyan-ink:#6FE0D3;--note:#5B5020;--note-ink:#FBF1C8;--rule:rgba(255,255,255,.06);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;overflow-x:hidden;background:var(--bg) repeating-linear-gradient(to bottom,transparent 0 27px,var(--rule) 27px 28px);color:var(--ink);font:500 16px/1.4 Rubik,system-ui,sans-serif}
+.app{max-width:460px;height:100%;margin:0 auto;padding:12px 14px;display:flex;flex-direction:column;gap:8px;position:relative}
+.hand{font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-weight:700}
+.head{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.head .l{font-size:24px;color:var(--muted);line-height:1}
+.head .r{text-align:right;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
+.word{font-size:44px;line-height:1;letter-spacing:.12em;white-space:nowrap}
+.paper{position:relative;align-self:center;height:min(40vh,calc(100vw - 40px),420px);aspect-ratio:1;margin-top:8px;background:#FFFEF8;border-radius:3px;transform:rotate(-1deg);box-shadow:0 1px 1px rgba(60,40,10,.18),0 10px 22px rgba(60,40,10,.22)}
+.paper::before{content:"";position:absolute;top:-11px;left:50%;width:90px;height:24px;margin-left:-45px;background:rgba(232,196,110,.7);transform:rotate(2.5deg);z-index:1}
+.paper.done{outline:3px solid var(--cyan);outline-offset:-3px}
+.paper svg{width:100%;height:100%;display:block;overflow:visible}
+#art{filter:url(#rough)}
+#art path{fill:none;stroke:rgba(58,58,66,.93);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+#pencil{transition:transform .1s linear;filter:drop-shadow(1px 3px 2px rgba(0,0,0,.25));pointer-events:none}
+#pencil *{stroke:rgba(43,42,51,.45);stroke-width:.6}
+.bst{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:4px}
+.bst.on{color:var(--red-ink);font-weight:700}
+.meter{height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--red)}
+.board{background:var(--note);color:var(--note-ink);border-radius:2px;padding:6px 14px 8px;transform:rotate(.5deg);box-shadow:0 1px 1px rgba(60,40,10,.2),0 6px 12px rgba(60,40,10,.15)}
+.board h2{margin:0 0 2px;font-size:24px;line-height:1.1;font-family:Caveat,"Segoe Print",cursive;font-weight:700}
+.board ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+.board li{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font-size:14px}
+.board li span:last-child{opacity:.7}
+.board .empty{display:block;opacity:.7}
+.chat{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:5px}
+.chat p{margin:0;padding:5px 10px;background:var(--panel);border-radius:3px;box-shadow:0 1px 2px rgba(60,40,10,.18);font-size:14px;width:fit-content;max-width:100%}
+.chat .ok{background:color-mix(in srgb,var(--cyan) 30%,var(--panel))}
+.chat .hz{background:color-mix(in srgb,var(--red) 22%,var(--panel))}
+.chat .sys{background:transparent;box-shadow:none;padding-left:0;color:var(--muted)}
+.how{text-align:center;font-size:14px;color:var(--muted)}
+.how[hidden]{display:none}
+.row{display:grid;gap:8px}
+.say{grid-template-columns:1fr auto}
+button,input{font:inherit;color:inherit}
+button{border:2px solid var(--ink);background:var(--panel);border-radius:6px;padding:10px 8px;font-weight:700;cursor:pointer;touch-action:manipulation;box-shadow:2px 2px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text]{border:2px solid var(--ink);background:var(--panel);border-radius:6px;padding:10px;min-width:0}
+.go{background:var(--ink);color:var(--bg)}
+.opt{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.app.live .opt,.app.live .say,.app.live #gift{display:none}
+.veil{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:28px;z-index:5}
+.veil[hidden]{display:none}
+.veil h1{margin:0;font-size:64px;line-height:1}
+.veil p{margin:0;max-width:30ch}
+.veil button{background:var(--ink);color:var(--bg);padding:14px 32px;font-size:18px}
+@media (prefers-reduced-motion:reduce){#pencil{transition:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="head">
+    <div class="l hand" id="rd">Tur 1</div>
+    <div class="word hand" id="word">_ _ _</div>
+    <div class="r hand" id="t">75</div>
+  </div>
+  <div class="paper" id="paper"><svg id="svg" viewBox="0 0 200 200" role="img" aria-label="Çizilen resim">
+    <defs><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4"/></filter></defs>
+    <g id="art"></g>
+    <g id="pencil" style="transform:translate(110px,188px) rotate(76deg) scale(.85)">
+      <polygon points="0,0 -2,-6 2,-6" fill="#3A3A42"/>
+      <polygon points="-2,-6 2,-6 5.5,-15 -5.5,-15" fill="#EBCB9A"/>
+      <rect x="-5.5" y="-60" width="11" height="45" fill="#F2C230"/>
+      <rect x="1" y="-60" width="4.5" height="45" fill="#D9A81C"/>
+      <rect x="-5.5" y="-66" width="11" height="6" fill="#B9BEC7"/>
+      <rect x="-5.5" y="-73" width="11" height="7" rx="2" fill="#EE8E9A"/>
+    </g>
+  </svg></div>
+  <div class="bst" id="bst"><span id="bl">Hediye gelirse çizim hızlanır</span></div>
+  <div class="meter"><i id="mt"></i></div>
+  <div class="board"><h2>En çok bilenler</h2><ol id="lb"></ol></div>
+  <div class="how" id="how" hidden>Yorumdan tahmin et · hediye çizimi hızlandırır</div>
+  <div class="chat" id="chat" aria-live="polite"></div>
+  <label class="opt"><input type="checkbox" id="bots" checked> Bot izleyiciler (canlı yayını taklit eder)</label>
+  <form class="row say" id="f" autocomplete="off">
+    <input type="text" id="msg" placeholder="Tahminini yaz" aria-label="Tahmin">
+    <button class="go" type="submit">Tahmin et</button>
+  </form>
+  <button id="gift">🌹 Hediye gönder · çizimi hızlandır</button>
+  <div class="veil" id="veil">
+    <h1 class="hand">Çiz Bil</h1>
+    <p>Resim yavaş yavaş çizilir. Yorumdan tahmin et, erken bilen daha çok puan alır. Hediye gelirse çizim hızlanır.</p>
+    <button id="vb">Başla</button>
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const WORDS=[
+['ev',['M30 100L100 40L170 100','M45 90V160H155V90','M85 160V120H115V160','M130 105h18v18h-18z','M135 62V45H150V75']],
+['güneş',['M60 100a40 40 0 1 0 80 0a40 40 0 1 0 -80 0','M100 20V40M100 160V180M20 100H40M160 100H180M43 43L57 57M143 143L157 157M157 43L143 57M57 143L43 157']],
+['balık',['M30 100Q80 50 130 100Q80 150 30 100','M130 100L175 65V135Z','M58 92L59 92']],
+['ağaç',['M88 175V120M112 175V120','M100 30C160 30 170 100 120 118H80C30 100 40 30 100 30Z','M55 175H145']],
+['kedi',['M50 100C50 60 150 60 150 100C150 150 50 150 50 100Z','M55 80L50 40L85 65M145 80L150 40L115 65','M80 98L80 102M120 98L120 102','M95 115L105 115L100 122Z','M60 115H20M60 125L25 140M140 115H180M140 125L175 140']],
+['araba',['M25 120V95L60 90L80 65H125L150 90L180 95V120Z','M44 125a16 16 0 1 0 32 0a16 16 0 1 0 -32 0','M129 125a16 16 0 1 0 32 0a16 16 0 1 0 -32 0','M100 68V90M70 90H150']],
+['çiçek',['M100 190V105','M100 80C75 40 125 40 100 80M120 90C160 65 160 115 120 90M100 100C75 140 125 140 100 100M80 90C40 65 40 115 80 90','M92 90a8 8 0 1 0 16 0a8 8 0 1 0 -16 0','M100 160C130 130 150 140 150 140C140 165 110 165 100 160']],
+['kalp',['M100 170C20 110 30 50 70 50C90 50 100 70 100 80C100 70 110 50 130 50C170 50 180 110 100 170Z']],
+['yıldız',['M100 20L120 80L185 80L132 118L152 180L100 142L48 180L68 118L15 80L80 80Z']],
+['bisiklet',['M20 130a30 30 0 1 0 60 0a30 30 0 1 0 -60 0','M120 130a30 30 0 1 0 60 0a30 30 0 1 0 -60 0','M50 130L90 80H130L150 130M90 80L105 130H50M105 130L130 80','M80 72H100M130 80L125 62H142']],
+['şemsiye',['M25 100C25 40 175 40 175 100C155 85 140 85 125 100C115 85 85 85 75 100C60 85 45 85 25 100Z','M100 62V150C100 175 70 175 70 155']],
+['uçak',['M20 100Q100 75 180 100Q100 125 20 100Z','M85 90L60 40H80L125 92M85 110L60 160H80L125 108','M30 98L20 70H38L55 94']],
+['kitap',['M100 60C70 45 40 45 20 55V150C40 140 70 140 100 155C130 140 160 140 180 150V55C160 45 130 45 100 60V155','M35 80C55 72 75 74 88 82M112 82C125 74 145 72 165 80']],
+['pizza',['M100 175L30 50Q100 20 170 50Z','M90 75a8 8 0 1 0 16 0a8 8 0 1 0 -16 0','M75 110a8 8 0 1 0 16 0a8 8 0 1 0 -16 0','M110 115a8 8 0 1 0 16 0a8 8 0 1 0 -16 0']],
+['ay',['M130 30C70 40 50 120 100 160C130 180 160 170 175 155C110 150 100 80 130 30Z']],
+['saat',['M30 100a70 70 0 1 0 140 0a70 70 0 1 0 -140 0','M100 40V48M100 152V160M40 100H48M152 100H160','M100 100V55M100 100L135 115']]
+];
+const NAMES=['ayse_23','mert.k','selin','efe_tr','cansu','kaan06','zeynep','bora','deniz_x','irem','tolga','naz'];
+const KEY='cizbil_board';
+const BASE=45,LIMIT=75;
+let lastPen={x:110,y:188},board={},cur=null,paths=[],lens=[],cum=[],total=0;
+let phase='idle',P=0,T=LIMIT,boost=0,closing=null,guessed=new Set(),firstDone=false,deck=[],round=0,liveMode=false,started=false;
+
+try{
+  if(/sifirla/.test(location.search))localStorage.removeItem(KEY);
+  board=JSON.parse(localStorage.getItem(KEY)||'{}')||{};
+}catch(e){board={};}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(board));}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const up=s=>s.toLocaleUpperCase('tr');
+const norm=s=>String(s).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i').replace(/[^a-z0-9]+/g,' ').trim();
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+
+function setup(){
+  const art=$('art');
+  art.innerHTML=cur[1].map(d=>'<path d="'+d+'"/>').join('');
+  paths=[...art.querySelectorAll('path')];
+  lens=paths.map(p=>p.getTotalLength());
+  cum=[];total=0;
+  lens.forEach(l=>{cum.push(total);total+=l;});
+  paths.forEach((p,i)=>{p.style.strokeDasharray=lens[i];p.style.strokeDashoffset=lens[i];p.style.opacity=0;});
+  lastPen=paths[0].getPointAtLength(0);
+}
+function paint(){
+  const D=P*total;let pen=null;
+  paths.forEach((p,i)=>{
+    const f=Math.max(0,Math.min(1,(D-cum[i])/lens[i]));
+    p.style.strokeDashoffset=lens[i]*(1-f);
+    p.style.opacity=f>0?1:0;
+    if(f>0&&f<1)pen=p.getPointAtLength(lens[i]*f);
+  });
+  const g=$('pencil');
+  if(phase==='draw'){
+    const q=pen||lastPen;lastPen=q;
+    g.style.transform='translate('+q.x+'px,'+q.y+'px) rotate('+(28+Math.sin(Date.now()/80)*2.5)+'deg) scale(.85)';
+  }else g.style.transform='translate(110px,188px) rotate(76deg) scale(.85)';
+}
+function renderAll(){
+  $('word').textContent=!cur?'_ _ _':phase==='reveal'?up(cur[0]):'_ '.repeat(cur[0].length).trim();
+  $('rd').textContent='Tur '+round;
+  $('t').textContent=Math.max(0,Math.ceil(closing!=null?Math.min(T,closing):T));
+  $('bst').className='bst'+(boost>0?' on':'');
+  $('bl').textContent=boost>0?'⚡ Hızlı çizim · '+Math.ceil(boost)+' sn':'Hediye gelirse çizim hızlanır';
+  $('mt').style.width=(P*100)+'%';
+}
+function renderBoard(){
+  const rows=Object.entries(board).sort((a,b)=>b[1].n-a[1].n||b[1].pts-a[1].pts).slice(0,5);
+  $('lb').innerHTML=rows.length
+    ?rows.map(([u,v],i)=>'<li><span>'+(i+1)+'</span><b>'+esc(u)+'</b><span>'+v.n+' bilgi · '+v.pts+' puan</span></li>').join('')
+    :'<li class="empty">Henüz kimse bilemedi</li>';
+}
+function chat(who,text,cls){
+  const c=$('chat'),el=document.createElement('p');
+  el.className=cls||'';
+  if(who){const b=document.createElement('b');b.textContent=who+' ';el.append(b);}
+  el.append(document.createTextNode(text));
+  c.append(el);
+  while(c.children.length>8)c.firstChild.remove();
+}
+
+function startRound(){
+  if(!deck.length)deck=shuffle(WORDS.map((_,i)=>i));
+  cur=WORDS[deck.pop()];round++;
+  setup();
+  P=0;T=LIMIT;closing=null;guessed=new Set();firstDone=false;phase='draw';
+  $('paper').classList.remove('done');
+  chat('','Yeni resim başladı. Ne çiziliyor?','sys');
+  paint();renderAll();
+}
+function reveal(){
+  phase='reveal';P=1;closing=null;
+  $('paper').classList.add('done');
+  chat('','Cevap: '+up(cur[0])+(guessed.size?'':' · kimse bilemedi'),'sys');
+  paint();renderAll();
+  setTimeout(startRound,6000);
+}
+function start(){
+  if(started)return;
+  started=true;$('veil').hidden=true;startRound();
+}
+$('vb').onclick=start;
+
+function guess(user,text){
+  if(phase!=='draw'||guessed.has(user))return;
+  if(norm(text).split(' ').includes(norm(cur[0]))){
+    guessed.add(user);
+    const first=!firstDone;
+    const pts=Math.round(100-50*P)+(first?20:0);
+    const b=board[user]||(board[user]={n:0,pts:0});
+    b.n++;b.pts+=pts;save();renderBoard();
+    chat(user,'bildi! +'+pts+(first?' · ilk bilen':''),'ok');
+    if(first){firstDone=true;closing=Math.min(10,T);}
+  }else chat(user,String(text).slice(0,24),'');
+}
+function gift(user,name,diamonds){
+  boost=Math.min(40,boost+6+Math.min(14,Math.sqrt(diamonds||1)));
+  chat(user,name+' gönderdi · çizim hızlandı','hz');
+  renderAll();
+}
+
+$('f').onsubmit=e=>{
+  e.preventDefault();
+  const v=$('msg').value.trim();if(!v)return;
+  $('msg').value='';guess('sen',v);
+};
+$('gift').onclick=()=>gift('sen','Gül',1);
+
+setInterval(()=>{
+  if(phase!=='draw')return;
+  const dt=0.1;
+  P=Math.min(1,P+dt*(boost>0?2.2:1)/BASE);
+  boost=Math.max(0,boost-dt);
+  T-=dt;
+  if(closing!=null)closing-=dt;
+  if(T<=0||(closing!=null&&closing<=0))reveal();
+  else{paint();renderAll();}
+},100);
+
+setInterval(()=>{
+  if(phase!=='draw'||liveMode||!$('bots').checked||Math.random()>0.4)return;
+  const who=rand(NAMES);
+  if(Math.random()<0.04){gift(who,'Gül',1+Math.floor(Math.random()*60));return;}
+  guess(who,Math.random()<0.03+0.12*P?cur[0]:rand(WORDS)[0]);
+},400);
+
+/* ---- TikTok Live bağlantısı (server.js ile çalışır) ---- */
+function onLive(m){
+  if(m.type==='chat')guess(m.user,m.comment);
+  else if(m.type==='gift')gift(m.user,m.name,m.diamonds);
+}
+function setLive(v){
+  if(v===liveMode)return;
+  liveMode=v;
+  $('app').classList.toggle('live',v);
+  $('how').hidden=!v;
+  $('bots').checked=!v;
+  if(v&&!started)setTimeout(()=>{if(liveMode)start();},5000);
+}
+function connectWS(){
+  if(location.protocol!=='http:'&&location.protocol!=='https:')return;
+  let ws;
+  try{ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);}catch(e){return;}
+  ws.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data);}catch(_){return;}
+    if(m.type==='status')setLive(!!m.live);
+    else if(liveMode)onLive(m);
+  };
+  ws.onclose=()=>{setLive(false);setTimeout(connectWS,3000);};
+}
+connectWS();
+renderBoard();renderAll();
+</script>
+</body>
+</html>
