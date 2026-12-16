@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bombayı Kim Taşıyor? — Otomatik Canlı Yayın Oyunu</title>
+<style>
+:root{--bg:#090e20;--panel:#172342;--line:#3b527f;--cyan:#64eaff;--pink:#ff659d;--gold:#ffd166;--green:#7bf0b5}
+*{box-sizing:border-box}body{margin:0;color:#f5f7ff;font:15px/1.45 system-ui,Arial;background:radial-gradient(ellipse at 50% 0,#304879 0,#111a33 45%,#080c18 100%)}
+.wrap{max-width:1280px;margin:auto;padding:16px}.head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+h1{margin:0;font-size:clamp(22px,4vw,36px);text-shadow:0 3px #27385f,0 0 20px #64eaff66}.muted{color:#aab8d6;font-size:13px}.live{padding:7px 12px;border:1px solid #52709f;border-radius:99px;background:#101a31;color:var(--green);font-weight:800}
+.layout{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(280px,.8fr);gap:14px}.panel{background:linear-gradient(145deg,#1d2b4d,#10182d);border:1px solid var(--line);border-radius:17px;overflow:hidden;box-shadow:0 14px 35px #0006}
+.phead{padding:12px 15px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.arena{height:560px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,#415b8c,#23375e 47%,#111b34 83%);perspective:900px}
+.arena:before{content:"";position:absolute;inset:50% -20% -30%;background-image:linear-gradient(#83dfff22 1px,transparent 1px),linear-gradient(90deg,#83dfff22 1px,transparent 1px);background-size:38px 38px;transform:rotateX(62deg);transform-origin:top}
+.ring{position:absolute;left:50%;top:53%;width:min(68%,500px);aspect-ratio:1;border:3px solid #64eaff99;border-radius:50%;transform:translate(-50%,-50%) rotateX(62deg);box-shadow:0 0 30px #64eaff55,inset 0 0 25px #64eaff33}
+.stats{position:absolute;z-index:5;top:12px;left:12px;display:flex;gap:7px;flex-wrap:wrap}.stat{background:#091328dd;border:1px solid #4c6593;border-radius:10px;padding:7px 10px;font-weight:800}
+.clock{position:absolute;z-index:5;right:13px;top:12px;background:#111a31eF;border:1px solid #ff659d99;border-radius:12px;padding:7px 14px;font-size:26px;font-weight:900;color:#ff9bbc;box-shadow:0 0 22px #ff659d33}
+.players{position:absolute;z-index:3;inset:65px 3% 35px}.player{position:absolute;transform:translate(-50%,-50%);width:78px;text-align:center;transition:left .5s,top .5s,opacity .3s}.avatar{width:52px;height:52px;margin:auto;border-radius:17px;border:3px solid #e4faff;background:linear-gradient(145deg,#f4ffff,#73c9e7 55%,#345a9a);box-shadow:0 8px 17px #0009,inset 0 3px 5px white;display:grid;place-items:center;font-size:27px;color:#16264a}.holder .avatar{border-color:var(--gold);box-shadow:0 0 0 4px #ffd16655,0 0 28px #ffd166,0 8px 17px #0009}
+.eliminated{opacity:.18;filter:grayscale(1)}.name{margin-top:4px;padding:2px 5px;background:#081226ed;border:1px solid #6077a5;border-radius:8px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bomb{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:61px;height:61px;border:4px solid #ffe8a5;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff7bf,#ffb52f 35%,#df493c 76%,#76203d);box-shadow:0 0 28px #ff9e38,0 10px 20px #0009;display:grid;place-items:center;font-size:30px;animation:pulse .7s infinite alternate}.bomb:before{content:"";position:absolute;top:-10px;width:17px;height:12px;background:#b9c7dc;border:2px solid white;border-radius:5px}
+@keyframes pulse{to{filter:brightness(1.35);box-shadow:0 0 42px #ffb347,0 10px 20px #0009}}
+.message{position:absolute;z-index:7;bottom:13px;left:50%;transform:translateX(-50%);max-width:92%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#071225eF;border:1px solid #5773a4;border-radius:11px;padding:8px 13px;text-align:center}
+.side{display:flex;flex-direction:column;gap:14px}.inner{padding:13px}.feed{height:235px;overflow:auto;background:#091226;border:1px solid #34496f;border-radius:11px;padding:8px;font-size:13px}.entry{padding:5px 2px;border-bottom:1px solid #ffffff0c;overflow-wrap:anywhere}.entry b{color:var(--cyan)}.entry.sys{color:var(--gold)}
+.people{display:grid;gap:6px;max-height:260px;overflow:auto}.person{display:flex;justify-content:space-between;padding:7px 9px;background:#0b152a;border:1px solid #2d4169;border-radius:9px;font-size:13px}.alive{color:var(--green);font-weight:800}
+.giftrow{display:flex;gap:7px;flex-wrap:wrap}.giftrow button{font-size:12px;padding:8px 10px}
+button{border:0;border-radius:10px;padding:10px 14px;font-weight:850;background:linear-gradient(#8df4ff,#48bfdc);color:#0b1830;cursor:pointer;box-shadow:0 4px #236b8b}button:active{transform:translateY(2px);box-shadow:0 2px #236b8b}.pink{background:linear-gradient(#ffc2d7,#ff659d);box-shadow:0 4px #a43160}
+.controls{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#0d172b}.feednote{margin:8px 0 0}.footer{text-align:center;color:#93a3c4;font-size:12px;padding:14px 0}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.arena{height:490px}.side{display:grid;grid-template-columns:1fr 1fr}.chat{grid-column:1/-1}}
+@media(max-width:540px){.wrap{padding:9px}.arena{height:430px}.player{width:64px}.avatar{width:45px;height:45px}.side{display:flex}.clock{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head"><div><h1>💣 BOMBAYI KİM TAŞIYOR?</h1><div class="muted">Otomatik oynanış • Sohbet katılımı • Canlı etkinlik efektleri</div></div><div class="live">● OTOMATİK MOD</div></header>
+<div class="layout">
+<section class="panel">
+ <div class="phead"><b>🏟️ 3D ARENA</b><span class="muted" id="round">Tur 1</span></div>
+ <div class="arena">
+  <div class="stats"><div class="stat">👥 <span id="count">0</span> hayatta</div><div class="stat">🏁 Son kalan kazanır</div></div>
+  <div class="clock" id="clock">00:15</div><div class="ring"></div><div class="players" id="players"></div>
+  <div class="bomb" id="bomb">💣</div><div class="message" id="message">Oyun hazırlanıyor…</div>
+ </div>
+ <div class="controls"><button id="toggle">⏸ Otomatiği duraklat</button><button id="restart" class="pink">↻ Baştan başlat</button></div>
+</section>
+<aside class="side">
+ <section class="panel chat"><div class="phead"><b>💬 Canlı sohbet akışı</b><span class="muted">Demo / entegrasyon</span></div><div class="inner"><div class="feed" id="feed"></div><p class="muted feednote">Katılım komutu: <b>KATIL</b> • Oyun kendi kendine oynar. Mesaj göndermek zorunlu değil.</p></div></section>
+ <section class="panel"><div class="phead"><b>👥 Oyuncular</b><span class="muted">İzleyiciler + botlar</span></div><div class="inner"><div class="people" id="people"></div></div></section>
+ <section class="panel"><div class="phead"><b>🎁 Etkinlik simülatörü</b></div><div class="inner"><div class="muted">Yalnızca test efekti; gerçek hediye/ödeme göndermez.</div><div class="giftrow" style="margin-top:9px"><button data-event="like">❤️ Beğeni</button><button data-event="follow">➕ Takip</button><button class="pink" data-event="gift">🎁 Hediye</button></div><p class="muted" id="eventInfo">Bağlantı bekleniyor…</p></div></section>
+</aside>
+</div>
+<div class="footer">Tek HTML dosyası. Gerçek TikTok sohbeti ve etkinlikleri için yayın sırasında çalışan, yetkili bir entegrasyon köprüsü gerekir.</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const emojis=['🧑','👩','🧑‍🚀','🥷','🧙','🦊','🐸','🐼','🤖','🐱','🐵','🐯','🐨','🦄'];
+let players=[],holder=null,remaining=15,roundNo=1,paused=false,interval=null,roundTimer=null,playerSeq=1;
+const botNames=['MaviKedi','Uzayli','MinikPanda','GeceKusu','TurboTilki','PixelCan','Bulut','Kaptan','Limon','Roket'];
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function say(msg,sys=false){let d=document.createElement('div');d.className='entry'+(sys?' sys':'');d.innerHTML=msg;$('feed').appendChild(d);$('feed').scrollTop=$('feed').scrollHeight}
+function alive(){return players.filter(p=>p.alive)}
+function addPlayer(name,isBot=false){
+ name=String(name||'Misafir').trim().slice(0,18);if(!name||players.some(p=>p.name.toLowerCase()===name.toLowerCase()))return false;
+ players.push({name,emoji:emojis[(playerSeq-1)%emojis.length],alive:true,bot:isBot});playerSeq++;
+ say((isBot?'🤖 ':'🎮 ')+'<b>'+safe(name)+'</b> oyuna katıldı.');render();return true
+}
+function seedBots(){while(players.length<7){let n=botNames[(playerSeq-1)%botNames.length]+(players.length>5?playerSeq:'');addPlayer(n,true)}}
+function render(){
+ $('count').textContent=alive().length;$('round').textContent='Tur '+roundNo;
+ $('players').innerHTML='';
+ players.forEach((p,i)=>{
+  let a=(i/Math.max(players.length,1))*Math.PI*2-Math.PI/2,r=players.length>9?37:30;
+  let el=document.createElement('div');el.className='player'+(!p.alive?' eliminated':'')+(p.name===holder?' holder':'');
+  el.style.left=(50+Math.cos(a)*r)+'%';el.style.top=(50+Math.sin(a)*r*.72)+'%';
+  el.innerHTML='<div class="avatar">'+p.emoji+'</div><div class="name">'+safe(p.name)+'</div>';$('players').appendChild(el);
+ });
+ $('people').innerHTML=players.map(p=>'<div class="person"><span>'+p.emoji+' '+safe(p.name)+'</span><span class="'+(p.alive?'alive':'muted')+'">'+(p.alive?'Oyunda':'Elendi')+'</span></div>').join('');
+ $('bomb').style.display=holder?'grid':'none';
+}
+function setClock(){$('clock').textContent='00:'+String(Math.max(0,remaining)).padStart(2,'0')}
+function chooseHolder(){let a=alive();if(!a.length)return;holder=a[Math.floor(Math.random()*a.length)].name;$('message').textContent='💣 Bomba '+holder+' oyuncusunda!';render()}
+function passBomb(from,to){
+ if(!holder)return;let candidates=alive().filter(p=>p.name!==from);
+ if(!candidates.length)return;
+ let target=to?candidates.find(p=>p.name.toLowerCase()===String(to).toLowerCase()):null;
+ if(!target)target=candidates[Math.floor(Math.random()*candidates.length)];
+ holder=target.name;say('➡️ <b>'+safe(from)+'</b> bombayı <b>'+safe(target.name)+'</b> oyuncusuna pasladı.');$('message').textContent='Bomba: '+holder;render()
+}
+function newRound(){
+ clearInterval(interval);clearTimeout(roundTimer);roundNo++;players=players.filter(p=>p.alive);players.forEach(p=>p.alive=true);
+ if(players.length<2)seedBots();remaining=15;chooseHolder();setClock();say('✨ <b>Tur '+roundNo+' başladı!</b>',true);interval=setInterval(tick,1000)
+}
+function endRound(){
+ let p=players.find(x=>x.name===holder&&x.alive);
+ if(p){p.alive=false;say('💥 Süre doldu! <b>'+safe(p.name)+'</b> bu tur elendi.',true)}
+ let left=alive();
+ if(left.length<=1){
+  let winner=left[0];$('message').textContent=winner?'🏆 Kazanan: '+winner.name:'Yeni oyun başlıyor…';
+  if(winner)say('🏆 <b>'+safe(winner.name)+'</b> oyunu kazandı!',true);
+  clearInterval(interval);render();roundTimer=setTimeout(()=>{players=[];playerSeq=1;roundNo=1;seedBots();remaining=15;chooseHolder();setClock();say('🔄 Yeni oyun başladı!',true);interval=setInterval(tick,1000)},5500);
+ }else{render();remaining=4;$('message').textContent='Yeni bomba dağıtılıyor…';setTimeout(()=>{if(!paused&&alive().length>1){remaining=15;chooseHolder();setClock()}},1500)}
+}
+function tick(){
+ if(paused)return;remaining--;setClock();
+ if(remaining<=0){endRound();return}
+ // NPC'ler otomatik paslaşır; izleyicilerin mesaj yazması gerekmez.
+ if(Math.random()<.72){let current=players.find(p=>p.name===holder);if(current&&current.bot)passBomb(holder)}
+ else if(Math.random()<.22){let current=players.find(p=>p.name===holder);if(current&&!current.bot)passBomb(holder)}
+}
+function start(){
+ seedBots();if(!holder)chooseHolder();say('▶ Otomatik oyun çalışıyor.',true);interval=setInterval(tick,1000);render()
+}
+function restart(){clearInterval(interval);clearTimeout(roundTimer);players=[];holder=null;roundNo=1;playerSeq=1;remaining=15;seedBots();chooseHolder();setClock();say('↻ Oyun sıfırlandı.',true);interval=setInterval(tick,1000);paused=false;$('toggle').textContent='⏸ Otomatiği duraklat'}
+function chat(name,message){
+ let cmd=String(message||'').trim().toLocaleUpperCase('tr-TR');
+ if(cmd==='KATIL'||cmd==='JOIN'){if(addPlayer(name,false))say('💬 <b>'+safe(name)+'</b> sohbette katıldı.')}
+ else if(cmd==='PAS'){if(holder===name)passBomb(name);else say('<b>'+safe(name)+'</b> şu anda bombayı taşımıyor.')}
+ else if(cmd==='DURUM'){say('📊 Hayatta kalan: <b>'+alive().length+'</b>')}
+}
+// Test için sohbet olaylarını HTML içinden veya bir entegrasyon köprüsünden gönder:
+// window.dispatchEvent(new CustomEvent('tiktok-chat',{detail:{user:'izleyici',message:'KATIL'}}))
+window.addEventListener('tiktok-chat',e=>{let d=e.detail||{};chat(d.user||d.username||'İzleyici',d.message||d.comment||'')});
+// Hediye/etkinlik köprüsü: {type:'gift'|'like'|'follow', user:'...'}.
+// Hediye etkileri kozmetiktir; oyunda kazanma garantisi veya avantaj sağlamaz.
+window.addEventListener('tiktok-event',e=>{
+ let d=e.detail||{},type=d.type||'event',user=safe(d.user||'İzleyici');
+ $('eventInfo').textContent='Son etkinlik: '+type+' — '+(d.user||'İzleyici');
+ say('✨ <b>'+user+'</b> etkinlik gönderdi: '+safe(type),true);
+ $('message').textContent=type==='gift'?'🎁 '+(d.user||'İzleyici')+' yayına destek oldu!':'✨ '+(d.user||'İzleyici')+' etkinliği!';
+});
+$('toggle').onclick=()=>{paused=!paused;$('toggle').textContent=paused?'▶ Devam ettir':'⏸ Otomatiği duraklat';$('message').textContent=paused?'Oyun duraklatıldı':'Oyun devam ediyor';};
+$('restart').onclick=restart;
+document.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>window.dispatchEvent(new CustomEvent('tiktok-event',{detail:{type:b.dataset.event,user:'Demo izleyici'}})));
+seedBots();chooseHolder();setClock();say('🤖 Bot oyuncular hazır. Oyun otomatik başlayacak.',true);setTimeout(()=>{if(!paused){say('▶ Oyun başladı!',true);interval=setInterval(tick,1000)}},1200);
+window.BombGame={chat,addPlayer,event:(type,user)=>window.dispatchEvent(new CustomEvent('tiktok-event',{detail:{type,user}}))};
+})();
+</script>
+</body></html>
